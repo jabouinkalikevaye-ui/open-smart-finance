@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Smart Finance · 智能财务协同工作台</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+      --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--border); background: #0b1120; }
+    header h1 { margin: 0; font-size: 18px; }
+    header small { color: var(--muted); }
+    main { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; display: grid; gap: 20px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 12px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    button { background: var(--accent); color: #082f49; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    button.secondary { background: #334155; color: var(--text); }
+    button.danger { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
+    button.sm { padding: 4px 10px; font-size: 12px; }
+    textarea, select { width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge.DRAFT { background: rgba(245,158,11,.2); color: #fcd34d; }
+    .badge.APPROVED { background: rgba(56,189,248,.2); color: #7dd3fc; }
+    .badge.POSTED { background: rgba(34,197,94,.2); color: #86efac; }
+    .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; }
+    .msg.show { display: block; }
+    .msg.ok { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4); color: #bbf7d0; }
+    .msg.err { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); color: #fecaca; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Open Smart Finance · 智能财务协同工作台</h1>
+      <small>复式记账整数分内核 · 数电票 XML 解析 · AI 草稿建议 + 人工复核闸门</small>
+    </div>
+    <div class="row-actions">
+      <button id="btnSeed">一键加载演示账套</button>
+      <button id="btnRefresh" class="secondary">刷新数据</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="toast" class="msg"></div>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>数电票 XML 导入 & AI 自动生成草稿凭证</h2>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <select id="invDir" style="max-width:160px;">
+            <option value="input">进项发票 (采购/费用)</option>
+            <option value="output">销项发票 (销售收入)</option>
+          </select>
+          <button id="btnSampleXml" class="secondary">填入示例数电票 XML</button>
+          <button id="btnIngestXml">解析并由 AI 生成草稿</button>
+        </div>
+        <textarea id="xmlInput" rows="9" placeholder="粘贴中国数电票 XML 内容..."></textarea>
+      </div>
+
+      <div class="card">
+        <h2>实时科目余额表 <span id="tbBadge" class="badge POSTED">借贷平衡</span></h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>编码</th><th>科目名称</th><th class="num">借方发生</th><th class="num">贷方发生</th><th class="num">期末余额</th></tr></thead>
+            <tbody id="tbBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>记账凭证审批流（AI 草稿 → 人工审核 → 正式过账 / 红字冲销）</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>日期</th><th>摘要 & 来源</th><th>状态</th><th class="num">借方合计</th><th class="num">贷方合计</th><th>操作</th></tr></thead>
+          <tbody id="vchBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const fmt = cents => (cents / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const toast = (text, isErr = false) => {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.className = 'msg show ' + (isErr ? 'err' : 'ok');
+    };
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '操作失败');
+      return data;
+    }
+
+    function render(data) {
+      const bs = data.statements.balanceSheet;
+      const is = data.statements.incomeStatement;
+      const vat = data.vatSummary;
+      document.getElementById('kpis').innerHTML = [
+        ['资产总额 (CNY)', fmt(bs.assetsCents)],
+        ['负债总额 (CNY)', fmt(bs.liabilitiesCents)],
+        ['所有者权益+利润 (CNY)', fmt(bs.equityWithProfitCents)],
+        ['本期净利润 (CNY)', fmt(is.netProfitCents)],
+        ['应纳增值税 / 留抵 (CNY)', vat.netVatPayableCents > 0 ? `应纳 ${fmt(vat.netVatPayableCents)}` : `留抵 ${fmt(vat.excessInputCreditCents)}`]
+      ].map(([l, v]) => `<div class="card"><div class="kpi-label">${l}</div><div class="kpi-val">¥ ${v}</div></div>`).join('');
+
+      const tb = data.trialBalance;
+      document.getElementById('tbBadge').textContent = tb.balanced ? '借贷平衡 ✓' : '借贷不平 ✗';
+      document.getElementById('tbBody').innerHTML = tb.rows.length
+        ? tb.rows.map(r => `<tr><td>${r.code}</td><td>${r.name}</td><td class="num">${fmt(r.debitCents)}</td><td class="num">${fmt(r.creditCents)}</td><td class="num">${fmt(r.endingBalanceCents)}</td></tr>`).join('')
+        : '<tr><td colspan="5" style="color:var(--muted);text-align:center;">暂无已过账凭证，点击右上角「一键加载演示账套」体验</td></tr>';
+
+      document.getElementById('vchBody').innerHTML = data.vouchers.length
+        ? data.vouchers.map(v => {
+            const aiTag = v.metadata?.aiSuggested ? ` · <span style="color:var(--accent)">AI建议(${Math.round((v.metadata.confidence||0.95)*100)}%)</span>` : '';
+            const btns = v.status === 'DRAFT'
+              ? `<button class="sm" data-act="approve" data-id="${v.id}">人工审核</button>`
+              : v.status === 'APPROVED'
+              ? `<button class="sm" data-act="post" data-id="${v.id}">正式过账</button>`
+              : !v.reversedByVoucherId && !v.reversesVoucherId
+              ? `<button class="sm danger" data-act="reverse" data-id="${v.id}">红字冲销</button>`
+              : `<span style="color:var(--muted);font-size:12px;">${v.reversedByVoucherId ? '已冲销' : '冲销凭证'}</span>`;
+            return `<tr><td>${v.date}</td><td><div>${v.summary}${aiTag}</div><small style="color:var(--muted)">${v.lines.map(l => `${l.accountCode} ${l.accountName} ${l.debitCents ? '借'+fmt(l.debitCents) : '贷'+fmt(l.creditCents)}`).join(' | ')}</small></td><td><span class="badge ${v.status}">${v.status}</span></td><td class="num">${fmt(v.totalDebitCents)}</td><td class="num">${fmt(v.totalCreditCents)}</td><td>${btns}</td></tr>`;
+          }).join('')
+        : '<tr><td colspan="6" style="color:var(--muted);text-align:center;">暂无凭证</td></tr>';
+    }
+
+    async function refresh() { render(await api('/api/overview')); }
+
+    document.getElementById('btnRefresh').onclick = () => refresh().catch(e => toast(e.message, true));
+    document.getElementById('btnSeed').onclick = async () => {
+      try { render(await api('/api/demo/seed', { method: 'POST' })); toast('演示账套已加载：包含注资过账凭证与 2 笔 AI 待复核草稿'); }
+      catch (e) { toast(e.message, true); }
+    };
+    document.getElementById('btnSampleXml').onclick = () => {
+      const no = '26312000000' + String(Math.floor(100000000 + Math.random() * 899999999));
+      document.getElementById('xmlInput').value = `<EInvoice>\n  <TaxSupervisionInfo><InvoiceNumber>${no}</InvoiceNumber><IssueTime>2026-12-27</IssueTime></TaxSupervisionInfo>\n  <EInvoiceData>\n    <SellerInformation><SellerName>示例云计算科技公司</SellerName></SellerInformation>\n    <BuyerInformation><BuyerName>共建智能科技有限公司</BuyerName></BuyerInformation>\n    <BasicInformation><TotalAmWithoutTax>2000.00</TotalAmWithoutTax><TotalTaxAm>120.00</TotalTaxAm><TotalTax-includedAmount>2120.00</TotalTax-includedAmount><TaxRate>0.06</TaxRate></BasicInformation>\n  </EInvoiceData>\n</EInvoice>`;
+    };
+    document.getElementById('btnIngestXml').onclick = async () => {
+      try {
+        const xml = document.getElementById('xmlInput').value;
+        const direction = document.getElementById('invDir').value;
+        const res = await api('/api/invoices/ingest', { method: 'POST', body: JSON.stringify({ xml, direction }) });
+        render(res.overview);
+        toast(`数电票 ${res.invoice.invoiceNo} 解析成功，AI 已生成草稿凭证 ${res.draft.id}`);
+      } catch (e) { toast(e.message, true); }
+    };
+    document.getElementById('vchBody').onclick = async e => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      try {
+        const res = await api(`/api/vouchers/${btn.dataset.id}/${btn.dataset.act}`, { method: 'POST', body: '{}' });
+        render(res.overview);
+        toast(`凭证操作成功：${btn.dataset.act}`);
+      } catch (err) { toast(err.message, true); }
+    };
+
+    refresh();
+  </script>
+</body>
+</html>

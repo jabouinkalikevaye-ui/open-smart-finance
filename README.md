@@ -72,7 +72,22 @@ flowchart TB
 
 ---
 
-## 四、项目路线图概览
+## 四、快速本地体验（Phase 1.5 已可运行）
+
+需要 Node.js 20+（零外部依赖，开箱即用）：
+
+```bash
+git clone https://github.com/jabouinkalikevaye-ui/open-smart-finance.git
+cd open-smart-finance
+npm test          # 运行 7 组核心测试（复式记账、数电票 XML、AI 权限闸门、HTTP API）
+npm start         # 启动本地智能财务工作台：http://127.0.0.1:43210
+```
+
+在工作台中可以一键加载演示账套、粘贴数电票 XML 自动解析并由 AI 生成待复核凭证草稿，完整体验 **AI 草稿 → 人工审核 → 正式过账 → 红字冲销 → 实时科目余额表** 闭环。
+
+---
+
+## 五、项目路线图概览
 
 - **Phase 0（当前阶段）**：社区共建基础设施、核心领域模型（Domain Model）与架构 RFC 定稿。
 - **Phase 1**：复式记账总账内核、科目体系、凭证审核过账、数电票/Excel 导入解析。
