@@ -1,0 +1,33 @@
+name: 架构 / 业务方案提案 (RFC)
+description: 提交核心架构选型、财务规则、数据模型或 AI 工作流的共建提案
+title: "[RFC] "
+labels: ["rfc", "discussion"]
+body:
+  - type: input
+    id: domain
+    attributes:
+      label: 所属模块 / 领域
+      placeholder: 例如：总账核算 / 税务发票 / 资金对账 / AI Agent / 技术栈选型
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景与痛点
+      description: 为什么要做这件事？当前财务或技术上存在什么问题？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 核心方案设计
+      description: 简述你的设计思路、数据结构、规则逻辑或交互流程。
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: 权衡与潜在风险
+      description: 有哪些备选方案？可能面临什么合规、精度或性能风险？
+    validations:
+      required: false
