@@ -1,0 +1,17 @@
+{
+  "name": "open-smart-finance",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open Smart Finance · 全方位智能化财务系统（开源协同共建）",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "license": "MIT"
+}
