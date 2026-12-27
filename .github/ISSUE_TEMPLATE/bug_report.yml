@@ -1,0 +1,25 @@
+name: 问题反馈 (Bug Report)
+description: 报告系统缺陷、计算偏差或财税规则错误
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 清晰描述发生了什么问题，以及预期结果应该是什么。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤（请勿包含真实敏感财务数据）
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境
+      placeholder: 例如：Windows 11 / Node 22 / Chrome
+    validations:
+      required: false
