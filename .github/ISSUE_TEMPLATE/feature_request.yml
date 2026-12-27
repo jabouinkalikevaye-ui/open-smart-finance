@@ -1,0 +1,26 @@
+name: 功能建议 / 财务场景需求
+description: 提出新功能想法或具体企业财务业务场景
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 业务场景描述
+      description: 请描述具体的财务角色（如出纳、总账会计、税务会计、CFO）在什么场景下需要这个能力。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望效果
+      description: 希望系统如何自动化或智能化处理？
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: 参与意愿
+      options:
+        - label: 我愿意参与这个需求的方案讨论或提供脱敏样例
+        - label: 我愿意认领这个功能的开发实现
