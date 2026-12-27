@@ -1,6 +1,6 @@
-# Open Smart Finance · 全方位智能化财务系统
+# Open Smart Finance · 全方位智能化财务系统（开源社区版）
 
-> **开源共建计划**：打造面向企业与专业财务团队的下一代 **AI-Native 全方位智能化财务系统**——让会计、税务专家、产品经理、开发者与 AI 工程师共同定义、协同开发、持续演进。
+> **Open Core 开源共建计划**：本仓库是 **Open Smart Finance 开源社区版与标准协议共创平台**，向所有财务专家、开发者与 AI 工程师开放基础复式记账内核、数电票解析规范与社区 RFC 共建；企业级私有核心模块（多主体合并、深度税务风控库、多 Agent 商业编排）将在打磨成熟并完成企业验证后按阶段反哺开源社区。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
